@@ -38,8 +38,8 @@ prepare() {
 }
 
 mkdir -p "$root/build"
-prepare flutter_vodozemac 0.9.0 \
-    d2705fed826e6846901b5f05ff354cbcc724593fe2039b68aff1eccf139ab5cb \
+prepare flutter_vodozemac 0.10.0 \
+    2849dcd1ceb057f172bfa97ad949925e92e2276c69c3d98b998766fc932e93fc \
     flutter-vodozemac-compile-sdk.patch
 prepare flutter_shortcuts_new 2.0.0 \
     16ee1c8a9bc9586b5117ebb774a8ff6b396f856743e97251eb483c4dc5769d7f \

@@ -1,7 +1,7 @@
 # Matrix SDK token refresh patch
 
 This personal build applies `matrix-sdk-token-refresh.patch` to Matrix SDK
-commit `0274bbbea9b319c3decf46c1b821f53bc6d00488` (16.0.4).
+commit `9b11f6226ce1602640b11ec208a3283c8e993cd9` (18.0.0).
 `pubspec_overrides.yaml` selects the generated `build/matrix-sdk` directory.
 Prepare it before dependency resolution in a fresh checkout:
 
