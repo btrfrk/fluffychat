@@ -1,8 +1,8 @@
 diff --git a/lib/src/client.dart b/lib/src/client.dart
-index 6e1627e2..df19651c 100644
+index 364b3cdc..bc545ec9 100644
 --- a/lib/src/client.dart
 +++ b/lib/src/client.dart
-@@ -367,25 +367,20 @@ class Client extends MatrixApi {
+@@ -387,25 +387,20 @@ class Client extends MatrixApi {
      // A logout or another login while the request ran must not get these.
      if (userID != userId || deviceID != deviceId) return;
  
@@ -37,7 +37,7 @@ index 6e1627e2..df19651c 100644
  
    /// The required name for this client.
 diff --git a/lib/src/database/database_api.dart b/lib/src/database/database_api.dart
-index c60fa93b..2f70b3ba 100644
+index 7ba46b26..a8b9f6a9 100644
 --- a/lib/src/database/database_api.dart
 +++ b/lib/src/database/database_api.dart
 @@ -31,6 +31,13 @@ abstract class DatabaseApi {
@@ -119,7 +119,7 @@ index 7abc1ff2..f302ddeb 100644
      if (boxCollection._txnCache != null) {
        boxCollection._txnCache!.add((txn) => put(key, val, txn));
 diff --git a/lib/src/database/matrix_sdk_database.dart b/lib/src/database/matrix_sdk_database.dart
-index 53ce8b33..0ed4f35a 100644
+index 3f532c33..2989e786 100644
 --- a/lib/src/database/matrix_sdk_database.dart
 +++ b/lib/src/database/matrix_sdk_database.dart
 @@ -1404,6 +1404,50 @@ class MatrixSdkDatabase extends DatabaseApi with DatabaseFileStorage {
@@ -328,7 +328,7 @@ index 497c33e4..6512b991 100644
        await box.put('fluffy', data);
 diff --git a/test/token_refresh_test.dart b/test/token_refresh_test.dart
 new file mode 100644
-index 00000000..33ac1a7f
+index 00000000..6a8fc52c
 --- /dev/null
 +++ b/test/token_refresh_test.dart
 @@ -0,0 +1,322 @@
@@ -427,8 +427,8 @@ index 00000000..33ac1a7f
 +        'T0',
 +        null,
 +        'R0',
-+        '@test:example.invalid',
-+        'device',
++        const UserId('@test:example.invalid'),
++        const DeviceId('device'),
 +        null,
 +        null,
 +        'identity',
@@ -623,7 +623,7 @@ index 00000000..33ac1a7f
 +        try {
 +          await expectLater(
 +            background.setReadMarker(
-+              '!room:example.com',
++              const RoomId('!room:example.com'),
 +              mFullyRead: r'$event',
 +            ),
 +            throwsA(isA<MatrixException>()),

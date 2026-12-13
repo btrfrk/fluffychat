@@ -3,7 +3,7 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 source_repo=${1:?Usage: scripts/prepare-matrix-sdk.sh /path/to/matrix-dart-sdk}
-base=9b11f6226ce1602640b11ec208a3283c8e993cd9
+base=24ed8f1d53a0062e835605b33917d922c9975d8e
 patch="$root/patches/matrix-sdk-token-refresh.patch"
 destination="$root/build/matrix-sdk"
 
