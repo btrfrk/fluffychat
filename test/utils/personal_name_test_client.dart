@@ -7,7 +7,7 @@ import 'package:matrix/matrix.dart';
 
 import 'test_client.dart';
 
-const personalNameRoomId = '!personal:example.invalid';
+const personalNameRoomId = RoomId('!personal:example.invalid');
 const sharedName = '12345 (WA)';
 
 SyncUpdate personalNameSync(
@@ -91,11 +91,11 @@ Future<Client> personalNameTestClient({
     EventTypes.RoomMember,
     EventTypes.RoomPowerLevels,
   });
-  client.setUserId(userId);
+  client.userID = UserId(userId);
   client.accessToken = 'test-token';
   await seedPersonalNameRoom(client);
-  await client.fetchCurrentPresence(userId);
-  await client.fetchCurrentPresence('@owner:example.invalid');
+  await client.fetchCurrentPresence(UserId(userId));
+  await client.fetchCurrentPresence(const UserId('@owner:example.invalid'));
   return client;
 }
 
