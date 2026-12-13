@@ -173,7 +173,7 @@ void main() {
         roomId: '!space:example.invalid',
         space: true,
       );
-      final space = client.getRoomById('!space:example.invalid')!;
+      final space = client.getRoomById(const RoomId('!space:example.invalid'))!;
       expect(space.canSetPersonalName, isFalse);
       expect(() => space.setPersonalName('Label'), throwsStateError);
       await client.handleSync(personalNameSync({'name': 'Mum'}));
