@@ -5,3 +5,5 @@ dependency_overrides:
     path: build/flutter-vodozemac
   flutter_shortcuts_new:
     path: build/flutter-shortcuts-new
+  livekit_ffi:
+    path: build/livekit-ffi
