@@ -1,15 +1,31 @@
 #!/usr/bin/env bash
 # Prepares patched copies of pub.dev packages under build/, selected by
-# pubspec_overrides.yaml. Optional trailing arguments name a release URL and
-# pairs of target triple and sha256: build-<triple>.zip from that URL is
-# unpacked into prebuilt/<triple>/ of the package.
+# pubspec_overrides.yaml. Version and archive sha256 come from the committed
+# pubspec.lock; the working copy lists overridden packages as path sources.
+# Optional trailing arguments name a release URL prefix and target triples:
+# <prefix>/v<version>/build-<triple>.zip, checked against its published
+# .sha256, is unpacked into prebuilt/<triple>/ of the package.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
+lock=$(git -C "$root" show HEAD:pubspec.lock)
+
+locked() {
+    local value
+    value=$(yq ".packages.$1.$2" <<<"$lock")
+    if [[ -z "$value" || "$value" == null ]]; then
+        echo "pubspec.lock has no $2 for $1" >&2
+        exit 1
+    fi
+    printf '%s\n' "$value"
+}
 
 prepare() {
-    local name=$1 version=$2 archive_sha256=$3 patch="$root/patches/$4"
-    shift 4
+    local name=$1 patch="$root/patches/$2"
+    shift 2
+    local version archive_sha256
+    version=$(locked "$name" version)
+    archive_sha256=$(locked "$name" description.sha256)
     local destination="$root/build/${name//_/-}"
     local relative=${destination#"$root/"}
     local marker="$archive_sha256${*:+ $*}"
@@ -18,7 +34,7 @@ prepare() {
         if [[ -f "$destination/.fluffychat-archive.sha256" ]] &&
             [[ "$(cat "$destination/.fluffychat-archive.sha256")" == "$marker" ]] &&
             git -C "$root" apply --directory="$relative" --reverse --check "$patch"; then
-            echo "Patched $name is already prepared."
+            echo "Patched $name $version is already prepared."
             return
         fi
         echo "Refusing to replace existing $destination; move it aside first." >&2
@@ -35,14 +51,13 @@ prepare() {
     git -C "$root" apply --directory="${temporary#"$root/"}/package" --check "$patch"
     git -C "$root" apply --directory="${temporary#"$root/"}/package" "$patch"
     if (($#)); then
-        local base=$1 triple sha256
+        local url=$1/v$version triple sha256
         shift
-        while (($#)); do
-            triple=$1 sha256=$2
-            shift 2
+        for triple in "$@"; do
             curl --fail --silent --show-error --location --output "$temporary/$triple.zip" \
-                "$base/build-$triple.zip"
-            echo "$sha256  $temporary/$triple.zip" | sha256sum --check --quiet
+                "$url/build-$triple.zip"
+            sha256=$(curl --fail --silent --show-error --location "$url/build-$triple.zip.sha256")
+            echo "${sha256%% *}  $temporary/$triple.zip" | sha256sum --check --quiet
             python3 -m zipfile -e "$temporary/$triple.zip" "$temporary/package/prebuilt/$triple"
         done
     fi
@@ -50,19 +65,12 @@ prepare() {
     mv "$temporary/package" "$destination"
     rm -rf "$temporary"
     trap - EXIT
-    echo "Prepared patched $name at $destination."
+    echo "Prepared patched $name $version at $destination."
 }
 
 mkdir -p "$root/build"
-prepare flutter_vodozemac 0.10.0 \
-    2849dcd1ceb057f172bfa97ad949925e92e2276c69c3d98b998766fc932e93fc \
-    flutter-vodozemac-compile-sdk.patch
-prepare flutter_shortcuts_new 2.0.0 \
-    16ee1c8a9bc9586b5117ebb774a8ff6b396f856743e97251eb483c4dc5769d7f \
-    flutter-shortcuts-new-compile-sdk.patch
-prepare livekit_ffi 0.16.0 \
-    7493220fa57b5bbee86084db666b0d90c0f1881b419368d6d5dfbdf4c899a1ec \
-    livekit-ffi-prebuilt.patch \
-    https://github.com/livekit/rust-sdks/releases/download/livekit-ffi/v0.16.0 \
-    x86_64-unknown-linux-gnu f7484119455dab4aaf1d1755dc99df3052598fead0777d42d73e8e9bdc0290ff \
-    aarch64-linux-android 45c5b992283a27afc5579c33103fdad220ea5b04431e3bade7cd8d29abc4a7ae
+prepare matrix matrix-sdk-token-refresh.patch
+prepare flutter_vodozemac flutter-vodozemac-compile-sdk.patch
+prepare livekit_ffi livekit-ffi-prebuilt.patch \
+    https://github.com/livekit/rust-sdks/releases/download/livekit-ffi \
+    x86_64-unknown-linux-gnu aarch64-linux-android

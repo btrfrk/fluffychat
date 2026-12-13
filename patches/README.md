@@ -1,18 +1,8 @@
 # Matrix SDK token refresh patch
 
-This personal build applies `matrix-sdk-token-refresh.patch` to Matrix SDK
-commit `24ed8f1d53a0062e835605b33917d922c9975d8e` (20.0.0).
-`pubspec_overrides.yaml` selects the generated `build/matrix-sdk` directory.
-Prepare it before dependency resolution in a fresh checkout:
-
-```bash
-bash scripts/prepare-matrix-sdk.sh /path/to/matrix-dart-sdk
-flutter pub get
-```
-
-The source repository must contain the pinned commit. The script reads that
-commit without changing the source checkout and refuses to replace an existing
-generated directory unless the same patch is already present.
+This personal build applies `matrix-sdk-token-refresh.patch` to the Matrix SDK
+version in `pubspec.lock`. `scripts/prepare-pub-packages.sh` prepares it in
+`build/matrix` like the other patched packages below.
 
 Token refresh updates only the access token, expiry, and refresh token. It does
 not rewrite encryption identity or sync state. The update checks the expected
@@ -37,9 +27,11 @@ from the SDK's `pubspec.yaml`, move its `rust/` into the SDK tree and run
 
 # Patched pub.dev packages
 
-`scripts/prepare-pub-packages.sh` downloads pinned pub.dev archives, checks
-their sha256, and applies a patch from this directory into `build/<package>`.
-`pubspec_overrides.yaml` selects the results.
+`scripts/prepare-pub-packages.sh` downloads the pub.dev archives of the versions
+in the committed `pubspec.lock`, checks them against the lock's sha256, and
+applies a patch from this directory into `build/<package>`.
+`pubspec_overrides.yaml` selects the results. The script refuses to replace a
+prepared package that differs, as after a version bump; move it aside first.
 
 - `flutter-vodozemac-compile-sdk.patch`: resolves the build tool directory in
   cargokit's `run_build_tool.sh`: its cache key hashes a listing containing
@@ -47,13 +39,11 @@ their sha256, and applies a patch from this directory into `build/<package>`.
   differently, so every other call reran `pub get`. Up to 0.8.1 it also made
   cargokit read `compileSdk`; 0.9.0 no longer reads `compileSdkVersion`,
   which failed to parse `android-37.0`.
-- `flutter-shortcuts-new-compile-sdk.patch`: compile against 36 so the
-  Android build works against `compileSdk = 37`; its AndroidX dependencies
-  require at least 34.
 - `livekit-ffi-prebuilt.patch`: the build hook takes the library for its
   target from `prebuilt/<triple>/` before falling back to a download. The
   script unpacks the release's Linux x64 and Android arm64 libraries there,
-  pinned by sha256, so builds and tests run offline. Without the patch the
+  checked against the release's published sha256, so builds and tests run
+  offline. Without the patch the
   hook downloads again whenever the hooks runner's cache misses.
 
 Run `flutter pub get` after changing `pubspec_overrides.yaml`; `flutter build`

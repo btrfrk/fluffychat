@@ -1,9 +1,7 @@
 dependency_overrides:
   matrix:
-    path: build/matrix-sdk
+    path: build/matrix
   flutter_vodozemac:
     path: build/flutter-vodozemac
-  flutter_shortcuts_new:
-    path: build/flutter-shortcuts-new
   livekit_ffi:
     path: build/livekit-ffi
