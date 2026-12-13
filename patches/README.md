@@ -50,6 +50,11 @@ their sha256, and applies a patch from this directory into `build/<package>`.
 - `flutter-shortcuts-new-compile-sdk.patch`: compile against 36 so the
   Android build works against `compileSdk = 37`; its AndroidX dependencies
   require at least 34.
+- `livekit-ffi-prebuilt.patch`: the build hook takes the library for its
+  target from `prebuilt/<triple>/` before falling back to a download. The
+  script unpacks the release's Linux x64 and Android arm64 libraries there,
+  pinned by sha256, so builds and tests run offline. Without the patch the
+  hook downloads again whenever the hooks runner's cache misses.
 
 Run `flutter pub get` after changing `pubspec_overrides.yaml`; `flutter build`
 does not re-resolve on its own.
