@@ -44,7 +44,7 @@ class ChatDetailsController extends State<ChatDetails> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final room = Matrix.of(context).client.getRoomById(widget.roomId);
+    final room = Matrix.of(context).client.getRoomById(RoomId(widget.roomId));
     if (identical(room, _personalNameRoom)) return;
     _personalNameSubscription?.cancel();
     _personalNameRoom = room;
