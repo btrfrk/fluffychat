@@ -94,7 +94,7 @@ void main() {
         userId: '@bob:example.invalid',
       );
       addTearDown(other.dispose);
-      const otherRoomId = '!same-contact:example.invalid';
+      const otherRoomId = RoomId('!same-contact:example.invalid');
       await seedPersonalNameRoom(client, roomId: otherRoomId);
       await client.handleSync(personalNameSync({'name': 'Mum'}));
       expect(client.getRoomById(otherRoomId)!.personalName, isNull);
@@ -177,12 +177,25 @@ void main() {
       expect(space.canSetPersonalName, isFalse);
       expect(() => space.setPersonalName('Label'), throwsStateError);
       await client.handleSync(personalNameSync({'name': 'Mum'}));
-      room.membership = Membership.invite;
+      await client.handleSync(
+        SyncUpdate(
+          nextBatch: 'invite',
+          rooms: RoomsUpdate(invite: {room.id: InvitedRoomUpdate()}),
+        ),
+      );
+      expect(room.membership, Membership.invite);
       expect(room.canSetPersonalName, isFalse);
       expect(() => room.resetPersonalName(), throwsStateError);
-      room.membership = Membership.leave;
-      expect(room.canSetPersonalName, isFalse);
-      expect(room.getEffectiveDisplayname(), 'Mum');
+      // Archived rooms are separate Room objects, as loadArchiveWithTimeline
+      // builds them.
+      final archived = Room(
+        id: room.id,
+        membership: Membership.leave,
+        client: client,
+        roomAccountData: room.roomAccountData,
+      );
+      expect(archived.canSetPersonalName, isFalse);
+      expect(archived.getEffectiveDisplayname(), 'Mum');
     },
   );
 
